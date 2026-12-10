@@ -1,0 +1,12 @@
+{
+  "appId": "com.taiwo.dailyverse",
+  "appName": "Daily Verse",
+  "webDir": "www",
+  "android": { "backgroundColor": "#eef2f7" },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_verse",
+      "iconColor": "#0F766E"
+    }
+  }
+}

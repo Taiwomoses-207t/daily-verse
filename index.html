@@ -1,0 +1,446 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daily Verse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+/* Layout: a single narrow reading column. Today is a large verse card with day arrows; Library and Saved are lists. */
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --fg: #14213d;
+  --muted: #5b6b86;
+  --line: #d5dde9;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --accent-soft: #d9efeb;
+  --font-verse: "Literata", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1624; --surface: #16213a; --fg: #e6ecf5; --muted: #98a7c2;
+    --line: #27355a; --accent: #5eead4; --accent-ink: #072a26; --accent-soft: #12353a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1624; --surface: #16213a; --fg: #e6ecf5; --muted: #98a7c2;
+  --line: #27355a; --accent: #5eead4; --accent-ink: #072a26; --accent-soft: #12353a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: .01em; margin: 0; }
+.streak { font-size: .8rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.tab { font: inherit; font-weight: 500; color: var(--muted); background: none; border: 0; border-radius: 9px; padding: 9px 6px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.daybar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daylabel { text-align: center; min-width: 0; }
+.daylabel strong { display: block; font-weight: 600; }
+.daylabel span { font-size: .8rem; color: var(--muted); }
+.iconbtn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font: inherit; font-size: 1.1rem; }
+.iconbtn:hover { border-color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px 22px; display: flex; flex-direction: column; gap: 18px; }
+.chip { align-self: flex-start; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+.verse { font-family: var(--font-verse); font-size: clamp(1.3rem, 4.6vw, 1.85rem); line-height: 1.5; margin: 0; text-wrap: pretty; }
+.ref { font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.today-link { align-self: center; font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.on svg.i { fill: currentColor; }
+.tools { display: flex; flex-direction: column; gap: 12px; }
+input[type="search"] { width: 100%; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter { font: inherit; font-size: .82rem; font-weight: 500; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.filter[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.list { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+.item .t { grid-column: 1; font-family: var(--font-verse); font-size: 1rem; line-height: 1.55; min-width: 0; }
+.item .r { grid-column: 1; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.item .iconbtn { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 36px; height: 36px; }
+.iconbtn.on { color: var(--accent); border-color: var(--accent); }
+.iconbtn.on svg.i { fill: currentColor; }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; border: 1px dashed var(--line); border-radius: 12px; }
+.count { font-size: .8rem; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.panel h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.panel p { margin: 0; color: var(--muted); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row label { font-weight: 500; }
+input[type="time"] { font: inherit; font-size: 1.1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.switch { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; border: 0; transition: background .15s; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(18px); }
+.status { font-size: .9rem; color: var(--muted); min-height: 1.3em; }
+.status.bad { color: #b42318; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: .85rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+[hidden] { display: none !important; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Daily Verse</h1>
+    <span class="streak" id="streak" hidden></span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-today" aria-selected="true" data-tab="today">Today</button>
+    <button class="tab" role="tab" id="tab-library" aria-selected="false" data-tab="library">Library</button>
+    <button class="tab" role="tab" id="tab-saved" aria-selected="false" data-tab="saved">Saved</button>
+    <button class="tab" role="tab" id="tab-reminder" aria-selected="false" data-tab="reminder">Reminder</button>
+  </div>
+
+  <section id="view-today">
+    <div class="wrap" style="gap:16px">
+      <div class="daybar">
+        <button class="iconbtn" id="prev" aria-label="Previous day">&larr;</button>
+        <div class="daylabel"><strong id="daytitle"></strong><span id="daysub"></span></div>
+        <button class="iconbtn" id="next" aria-label="Next day">&rarr;</button>
+      </div>
+      <article class="card">
+        <span class="chip" id="vtheme"></span>
+        <p class="verse" id="vtext"></p>
+        <p class="ref" id="vref"></p>
+        <div class="actions">
+          <button class="btn" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span id="savelabel">Save</span></button>
+          <button class="btn" id="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+        </div>
+      </article>
+      <button class="today-link" id="gotoday" hidden>Back to today</button>
+    </div>
+  </section>
+
+  <section id="view-library" hidden>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search verses, books or words" aria-label="Search verses">
+      <div class="filters" id="filters"></div>
+      <span class="count" id="libcount"></span>
+    </div>
+    <ul class="list" id="liblist" style="margin-top:14px"></ul>
+  </section>
+
+  <section id="view-saved" hidden>
+    <ul class="list" id="savedlist"></ul>
+  </section>
+
+  <section id="view-reminder" hidden>
+    <div class="panel">
+      <h2>Daily reminder</h2>
+      <p>You get a notification with that day's verse at the time you choose.</p>
+      <div class="row">
+        <label for="remon">Remind me every day</label>
+        <input type="checkbox" class="switch" id="remon" role="switch">
+      </div>
+      <div class="row">
+        <label for="remtime">Time</label>
+        <input type="time" id="remtime" value="07:00">
+      </div>
+      <div class="actions">
+        <button class="btn" id="remtest">Send a test notification</button>
+      </div>
+      <div class="status" id="remstatus" role="status"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// [reference, theme, KJV text]
+var VERSES = [
+["John 3:16","Love","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],
+["Jeremiah 29:11","Hope","For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."],
+["Philippians 4:13","Strength","I can do all things through Christ which strengtheneth me."],
+["Psalm 23:1","Comfort","The LORD is my shepherd; I shall not want."],
+["Proverbs 3:5-6","Guidance","Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."],
+["Romans 8:28","Hope","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],
+["Isaiah 41:10","Strength","Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."],
+["Joshua 1:9","Strength","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],
+["Philippians 4:6-7","Peace","Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."],
+["Matthew 11:28","Comfort","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],
+["Psalm 46:1","Comfort","God is our refuge and strength, a very present help in trouble."],
+["Romans 12:2","Guidance","And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God."],
+["Isaiah 40:31","Strength","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],
+["Psalm 119:105","Guidance","Thy word is a lamp unto my feet, and a light unto my path."],
+["2 Timothy 1:7","Strength","For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."],
+["Romans 5:8","Love","But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us."],
+["Ephesians 2:8-9","Salvation","For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast."],
+["Matthew 6:33","Guidance","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."],
+["Psalm 27:1","Strength","The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?"],
+["1 Corinthians 13:13","Love","And now abideth faith, hope, charity, these three; but the greatest of these is charity."],
+["Galatians 5:22-23","Love","But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law."],
+["Hebrews 11:1","Faith","Now faith is the substance of things hoped for, the evidence of things not seen."],
+["Psalm 121:1-2","Comfort","I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth."],
+["Matthew 28:20","Comfort","And, lo, I am with you alway, even unto the end of the world."],
+["John 14:6","Salvation","Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me."],
+["John 14:27","Peace","Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."],
+["Psalm 37:4","Hope","Delight thyself also in the LORD; and he shall give thee the desires of thine heart."],
+["Proverbs 22:6","Wisdom","Train up a child in the way he should go: and when he is old, he will not depart from it."],
+["Isaiah 53:5","Salvation","But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed."],
+["Romans 8:38-39","Love","For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."],
+["Genesis 1:1","Faith","In the beginning God created the heaven and the earth."],
+["1 John 4:19","Love","We love him, because he first loved us."],
+["Psalm 91:1","Comfort","He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty."],
+["Matthew 5:16","Guidance","Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."],
+["Colossians 3:23","Wisdom","And whatsoever ye do, do it heartily, as to the Lord, and not unto men."],
+["1 Thessalonians 5:16-18","Gratitude","Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you."],
+["James 1:5","Wisdom","If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him."],
+["Proverbs 16:3","Guidance","Commit thy works unto the LORD, and thy thoughts shall be established."],
+["Psalm 34:8","Gratitude","O taste and see that the LORD is good: blessed is the man that trusteth in him."],
+["Lamentations 3:22-23","Hope","It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],
+["Micah 6:8","Wisdom","He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?"],
+["Ecclesiastes 3:1","Wisdom","To every thing there is a season, and a time to every purpose under the heaven."],
+["Isaiah 26:3","Peace","Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee."],
+["Psalm 118:24","Gratitude","This is the day which the LORD hath made; we will rejoice and be glad in it."],
+["Luke 1:37","Faith","For with God nothing shall be impossible."],
+["Mark 9:23","Faith","Jesus said unto him, If thou canst believe, all things are possible to him that believeth."],
+["1 Peter 5:7","Comfort","Casting all your care upon him; for he careth for you."],
+["Deuteronomy 31:6","Strength","Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee."],
+["Psalm 51:10","Hope","Create in me a clean heart, O God; and renew a right spirit within me."],
+["2 Corinthians 5:17","Salvation","Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new."],
+["Hebrews 13:8","Faith","Jesus Christ the same yesterday, and to day, and for ever."],
+["John 1:1","Faith","In the beginning was the Word, and the Word was with God, and the Word was God."],
+["Matthew 7:7","Guidance","Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you."],
+["Psalm 139:14","Gratitude","I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well."],
+["Proverbs 18:10","Strength","The name of the LORD is a strong tower: the righteous runneth into it, and is safe."],
+["Romans 10:9","Salvation","That if thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved."],
+["Nahum 1:7","Comfort","The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him."],
+["Psalm 100:4","Gratitude","Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name."],
+["Revelation 3:20","Salvation","Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me."],
+["John 8:32","Wisdom","And ye shall know the truth, and the truth shall make you free."],
+["Exodus 14:14","Peace","The LORD shall fight for you, and ye shall hold your peace."],
+["Psalm 30:5","Hope","For his anger endureth but a moment; in his favour is life: weeping may endure for a night, but joy cometh in the morning."],
+["John 15:5","Faith","I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing."],
+["Ephesians 6:11","Strength","Put on the whole armour of God, that ye may be able to stand against the wiles of the devil."],
+["Galatians 6:9","Hope","And let us not be weary in well doing: for in due season we shall reap, if we faint not."],
+["Philippians 1:6","Hope","Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ."],
+["Luke 6:31","Love","And as ye would that men should do to you, do ye also to them likewise."],
+["John 13:34","Love","A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another."]
+];
+
+var N = VERSES.length;
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+var STRIDE = 31; while (gcd(STRIDE, N) !== 1) STRIDE++;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+function dayNumber(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+function verseIndexFor(dn) { return ((dn * STRIDE) % N + N) % N; }
+function dateFromDn(dn) { var u = new Date(dn * 86400000); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+function keyFor(dn) { var d = dateFromDn(dn); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+
+var todayDn = dayNumber(new Date());
+var offset = 0;
+
+/* storage helpers: per-viewer conveniences only */
+function load(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+var saved = load("dv-saved", []);
+var seen = load("dv-seen", []);
+
+function isSaved(ref) { return saved.indexOf(ref) !== -1; }
+function toggleSaved(ref) {
+  var i = saved.indexOf(ref);
+  if (i === -1) saved.push(ref); else saved.splice(i, 1);
+  store("dv-saved", saved);
+  renderAll();
+}
+
+function recordVisit() {
+  var k = keyFor(todayDn);
+  if (seen.indexOf(k) === -1) { seen.push(k); store("dv-seen", seen.slice(-400)); }
+}
+function streak() {
+  var n = 0, dn = todayDn;
+  while (seen.indexOf(keyFor(dn)) !== -1) { n++; dn--; }
+  return n;
+}
+
+var toastTimer;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+}
+function copyText(text) {
+  function fallback() {
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta); toast(ok ? "Copied" : "Select the text to copy");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback);
+  } else fallback();
+}
+
+var heartSvg = '<svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+
+function renderToday() {
+  var dn = todayDn + offset, v = VERSES[verseIndexFor(dn)];
+  var d = dateFromDn(dn);
+  $("daytitle").textContent = offset === 0 ? "Today" : offset === -1 ? "Yesterday" : offset === 1 ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: "long" });
+  $("daysub").textContent = d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  $("vtheme").textContent = v[1];
+  $("vtext").textContent = v[2];
+  $("vref").textContent = v[0] + " · KJV";
+  var on = isSaved(v[0]);
+  $("save").classList.toggle("on", on);
+  $("savelabel").textContent = on ? "Saved" : "Save";
+  $("gotoday").hidden = offset === 0;
+  $("save").onclick = function () { toggleSaved(v[0]); };
+  $("copy").onclick = function () { copyText("“" + v[2] + "” — " + v[0] + " (KJV)"); };
+}
+
+var activeTheme = "All";
+function themes() {
+  var seenT = {}, out = ["All"];
+  VERSES.forEach(function (v) { if (!seenT[v[1]]) { seenT[v[1]] = 1; out.push(v[1]); } });
+  return out;
+}
+function itemHtml(v) {
+  var on = isSaved(v[0]);
+  return '<li class="item"><div class="t">' + esc(v[2]) + '</div><div class="r">' + esc(v[0]) + ' · ' + esc(v[1]) + '</div>' +
+    '<button class="iconbtn' + (on ? ' on' : '') + '" data-ref="' + esc(v[0]) + '" aria-label="' + (on ? 'Remove ' : 'Save ') + esc(v[0]) + '" aria-pressed="' + on + '">' + heartSvg + '</button></li>';
+}
+function renderLibrary() {
+  var f = $("filters");
+  f.innerHTML = themes().map(function (t) { return '<button class="filter" data-theme="' + t + '" aria-pressed="' + (t === activeTheme) + '">' + t + '</button>'; }).join("");
+  var q = $("q").value.trim().toLowerCase();
+  var rows = VERSES.filter(function (v) {
+    return (activeTheme === "All" || v[1] === activeTheme) && (!q || (v[0] + " " + v[2] + " " + v[1]).toLowerCase().indexOf(q) !== -1);
+  });
+  $("libcount").textContent = rows.length + " of " + N + " verses";
+  $("liblist").innerHTML = rows.length ? rows.map(itemHtml).join("") : '<li class="empty">No verses match. Try another word or theme.</li>';
+}
+function renderSaved() {
+  var rows = VERSES.filter(function (v) { return isSaved(v[0]); });
+  $("savedlist").innerHTML = rows.length ? rows.map(itemHtml).join("") : '<li class="empty">Nothing saved yet. Tap the heart on a verse to keep it here.</li>';
+}
+function renderStreak() {
+  var n = streak(), el = $("streak");
+  el.hidden = n < 1; el.textContent = n + (n === 1 ? " day" : " day streak");
+  if (n === 1) el.textContent = "Day 1";
+}
+function renderAll() { renderToday(); renderLibrary(); renderSaved(); renderStreak(); }
+
+function showTab(name) {
+  ["today", "library", "saved", "reminder"].forEach(function (t) {
+    $("view-" + t).hidden = t !== name;
+    $("tab-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+  });
+}
+document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); }); });
+$("prev").addEventListener("click", function () { offset--; renderToday(); });
+$("next").addEventListener("click", function () { offset++; renderToday(); });
+$("gotoday").addEventListener("click", function () { offset = 0; renderToday(); });
+$("q").addEventListener("input", renderLibrary);
+$("filters").addEventListener("click", function (e) {
+  var b = e.target.closest(".filter"); if (!b) return;
+  activeTheme = b.getAttribute("data-theme"); renderLibrary();
+});
+function onHeart(e) {
+  var b = e.target.closest(".iconbtn[data-ref]"); if (!b) return;
+  toggleSaved(b.getAttribute("data-ref"));
+}
+$("liblist").addEventListener("click", onHeart);
+$("savedlist").addEventListener("click", onHeart);
+
+/* ---- Daily reminder (works in the installed Android app) ---- */
+var LN = null;
+try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) LN = Capacitor.Plugins.LocalNotifications; } catch (e) { LN = null; }
+var firstRun = load("dv-reminder", null) === null;
+var rem = load("dv-reminder", { on: true, time: "07:00" });
+var DAYS_AHEAD = 30;
+
+function setStatus(msg, bad) { var s = $("remstatus"); s.textContent = msg; s.className = "status" + (bad ? " bad" : ""); }
+function fmtTime(t) {
+  var p = t.split(":"), h = +p[0], m = p[1], ap = h >= 12 ? "pm" : "am";
+  return ((h % 12) || 12) + ":" + m + " " + ap;
+}
+function reminderStatusText() {
+  return rem.on ? "Reminder is on. Next verses will arrive at " + fmtTime(rem.time) + " each day." : "Reminder is off.";
+}
+
+async function ensurePermission(ask) {
+  var perm = await LN.checkPermissions();
+  if (perm.display !== "granted" && ask) perm = await LN.requestPermissions();
+  return perm.display === "granted";
+}
+
+async function scheduleReminders(ask) {
+  if (!LN) return false;
+  try {
+    var ok = await ensurePermission(ask);
+    if (!ok) { setStatus("Notifications are blocked. Turn them on for Daily Verse in your phone settings.", true); return false; }
+    try { await LN.createChannel({ id: "daily-verse", name: "Daily verse", description: "Your daily verse reminder", importance: 4, visibility: 1 }); } catch (e) {}
+    var pend = await LN.getPending();
+    if (pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.filter(function (n) { return n.id >= 1000 && n.id < 1000 + DAYS_AHEAD + 5; }).map(function (n) { return { id: n.id }; }) });
+    if (!rem.on) { setStatus(reminderStatusText()); return true; }
+    var p = rem.time.split(":"), h = +p[0], m = +p[1], now = new Date(), list = [];
+    for (var i = 0; i < DAYS_AHEAD; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, h, m, 0);
+      if (d <= now) continue;
+      var v = VERSES[verseIndexFor(dayNumber(d))];
+      list.push({ id: 1000 + i, title: "Verse of the day · " + v[0], body: v[2], largeBody: v[2], summaryText: v[0] + " · KJV", channelId: "daily-verse", schedule: { at: d, allowWhileIdle: true } });
+    }
+    if (list.length) await LN.schedule({ notifications: list });
+    setStatus(reminderStatusText());
+    return true;
+  } catch (e) {
+    setStatus("Could not set the reminder: " + (e && e.message ? e.message : "unknown error"), true);
+    return false;
+  }
+}
+
+async function sendTest() {
+  if (!LN) return;
+  try {
+    var ok = await ensurePermission(true);
+    if (!ok) { setStatus("Notifications are blocked. Turn them on for Daily Verse in your phone settings.", true); return; }
+    try { await LN.createChannel({ id: "daily-verse", name: "Daily verse", description: "Your daily verse reminder", importance: 4, visibility: 1 }); } catch (e) {}
+    var v = VERSES[verseIndexFor(todayDn)];
+    await LN.schedule({ notifications: [{ id: 999, title: "Verse of the day · " + v[0], body: v[2], largeBody: v[2], channelId: "daily-verse", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+    setStatus("Test notification coming in about 5 seconds. Lock your screen or go home to see it.");
+  } catch (e) {
+    setStatus("Test failed: " + (e && e.message ? e.message : "unknown error"), true);
+  }
+}
+
+function initReminder() {
+  $("remon").checked = !!rem.on;
+  $("remtime").value = rem.time;
+  if (!LN) {
+    $("remon").disabled = true; $("remtime").disabled = true; $("remtest").disabled = true;
+    setStatus("Reminders work in the installed Android app, not in a web browser.");
+    return;
+  }
+  setStatus(reminderStatusText());
+  $("remon").addEventListener("change", function () { rem.on = $("remon").checked; store("dv-reminder", rem); scheduleReminders(true); });
+  $("remtime").addEventListener("change", function () { if (!$("remtime").value) return; rem.time = $("remtime").value; store("dv-reminder", rem); scheduleReminders(true); });
+  $("remtest").addEventListener("click", sendTest);
+  if (firstRun) store("dv-reminder", rem);
+  scheduleReminders(firstRun);
+}
+
+recordVisit();
+renderAll();
+initReminder();
+</script>
+
+</body></html>

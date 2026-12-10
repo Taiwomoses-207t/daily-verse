@@ -1,0 +1,14 @@
+{
+  "name": "daily-verse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily Verse - a KJV verse each day with a morning reminder",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/local-notifications": "^7.0.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}
